@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title or "Online Store" }}</title>
+    <link rel="stylesheet" href="{{ request.url_for('static', path='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container nav-wrapper">
+            <a class="brand" href="{{ request.url_for('home') }}">Online Store</a>
+            <nav>
+                <a href="{{ request.url_for('home') }}">Products</a>
+                <a href="{{ request.url_for('cart') }}">Cart <span id="cart-count">0</span></a>
+                <a href="{{ request.url_for('orders_page') }}">Orders</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        function getCart() {
+            return JSON.parse(localStorage.getItem('store-cart') || '{}');
+        }
+
+        function setCart(cart) {
+            localStorage.setItem('store-cart', JSON.stringify(cart));
+            updateCartCount();
+        }
+
+        function addToCart(productId) {
+            const cart = getCart();
+            cart[productId] = (cart[productId] || 0) + 1;
+            setCart(cart);
+        }
+
+        function updateCartCount() {
+            const total = Object.values(getCart()).reduce((sum, qty) => sum + qty, 0);
+            const target = document.getElementById('cart-count');
+            if (target) {
+                target.textContent = total;
+            }
+        }
+
+        updateCartCount();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

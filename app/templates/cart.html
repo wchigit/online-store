@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section>
+    <h1>Your Cart</h1>
+    <p>Cart contents are stored in your browser for this demo storefront.</p>
+    <div id="cart-empty" class="notice" hidden>Your cart is empty.</div>
+    <div class="table-wrapper">
+        <table id="cart-table" hidden>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+    <div class="cart-summary">
+        <strong>Total: <span id="cart-total">$0.00</span></strong>
+        <button id="checkout-button" class="button">Checkout</button>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function renderCart() {
+        const cart = getCart();
+        const ids = Object.keys(cart);
+        const table = document.getElementById('cart-table');
+        const empty = document.getElementById('cart-empty');
+        const body = table.querySelector('tbody');
+        const totalNode = document.getElementById('cart-total');
+        body.innerHTML = '';
+
+        if (!ids.length) {
+            table.hidden = true;
+            empty.hidden = false;
+            totalNode.textContent = '$0.00';
+            return;
+        }
+
+        const response = await fetch('/api/products');
+        const products = await response.json();
+        const productMap = Object.fromEntries(products.map(product => [String(product.id), product]));
+        let total = 0;
+
+        ids.forEach((id) => {
+            const product = productMap[id];
+            if (!product) {
+                return;
+            }
+            const quantity = cart[id];
+            const subtotal = quantity * product.price;
+            total += subtotal;
+
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${product.name}</td>
+                <td>${quantity}</td>
+                <td>$${product.price.toFixed(2)}</td>
+                <td>$${subtotal.toFixed(2)}</td>
+                <td><button class="link-button" data-remove="${id}">Remove</button></td>
+            `;
+            body.appendChild(row);
+        });
+
+        table.hidden = false;
+        empty.hidden = ids.length > 0;
+        totalNode.textContent = `$${total.toFixed(2)}`;
+
+        document.querySelectorAll('[data-remove]').forEach((button) => {
+            button.addEventListener('click', () => {
+                const current = getCart();
+                delete current[button.dataset.remove];
+                setCart(current);
+                renderCart();
+            });
+        });
+    }
+
+    document.getElementById('checkout-button').addEventListener('click', async () => {
+        const cart = getCart();
+        const items = Object.entries(cart).map(([product_id, quantity]) => ({
+            product_id: Number(product_id),
+            quantity,
+        }));
+
+        if (!items.length) {
+            alert('Your cart is empty.');
+            return;
+        }
+
+        const response = await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ items }),
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            alert(error.detail || 'Checkout failed.');
+            return;
+        }
+
+        setCart({});
+        await renderCart();
+        window.location.href = '/orders';
+    });
+
+    renderCart();
+</script>
+{% endblock %}

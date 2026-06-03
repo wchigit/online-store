@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section>
+    <h1>Order History</h1>
+    <p>
+        {% if user %}
+            Showing orders for {{ user.name }} ({{ user.email }})
+        {% else %}
+            No demo user found yet. Run the seed script after migrating the database.
+        {% endif %}
+    </p>
+
+    <div class="orders-list">
+        {% for order in orders %}
+        <article class="order-card">
+            <div class="order-card-header">
+                <div>
+                    <h2>Order #{{ order.id }}</h2>
+                    <p>{{ order.created_at.strftime('%Y-%m-%d %H:%M') if order.created_at else '' }}</p>
+                </div>
+                <span class="status-badge">{{ order.status.value }}</span>
+            </div>
+            <ul>
+                {% for item in order.items %}
+                <li>{{ item.quantity }} × {{ item.product.name if item.product else 'Product' }} @ ${{ '%.2f'|format(item.unit_price) }}</li>
+                {% endfor %}
+            </ul>
+            <strong>Total: ${{ '%.2f'|format(order.total_amount) }}</strong>
+        </article>
+        {% else %}
+        <p class="notice">No orders yet. Add items to your cart and check out.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

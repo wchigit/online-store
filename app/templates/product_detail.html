@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="product-detail">
+    <div class="product-detail-image">
+        <img src="{{ product.image_url or 'https://via.placeholder.com/600x400?text=Product' }}" alt="{{ product.name }}">
+    </div>
+    <div class="product-detail-content">
+        <p class="eyebrow">{{ product.category.name if product.category else 'General' }}</p>
+        <h1>{{ product.name }}</h1>
+        <p class="price">${{ '%.2f'|format(product.price) }}</p>
+        <p>{{ product.description }}</p>
+        <p><strong>Available:</strong> {{ product.stock_quantity }} units</p>
+        <button class="button" onclick="addToCart({{ product.id }})">Add to cart</button>
+    </div>
+</section>
+{% endblock %}

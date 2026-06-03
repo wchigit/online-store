@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <h1>Discover curated products</h1>
+    <p>Browse the latest additions and build your cart in seconds.</p>
+</section>
+
+<section class="product-grid">
+    {% for product in products %}
+    <article class="card">
+        <img src="{{ product.image_url or 'https://via.placeholder.com/400x300?text=Product' }}" alt="{{ product.name }}">
+        <div class="card-body">
+            <p class="eyebrow">{{ product.category.name if product.category else 'General' }}</p>
+            <h2>{{ product.name }}</h2>
+            <p>{{ product.description }}</p>
+            <div class="card-footer">
+                <strong>${{ '%.2f'|format(product.price) }}</strong>
+                <span>{{ product.stock_quantity }} in stock</span>
+            </div>
+            <div class="card-actions">
+                <a class="button secondary" href="{{ request.url_for('product_detail', product_id=product.id) }}">View</a>
+                <button class="button" onclick="addToCart({{ product.id }})">Add to cart</button>
+            </div>
+        </div>
+    </article>
+    {% else %}
+    <p>No products available yet.</p>
+    {% endfor %}
+</section>
+{% endblock %}
