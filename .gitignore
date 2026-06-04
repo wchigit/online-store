@@ -4,3 +4,6 @@ __pycache__/
 .venv/
 .env
 .alembic/
+
+# VS Code settings
+.vscode/
